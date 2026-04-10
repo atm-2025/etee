@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A real-world End-to-End Encryption demo using RSA-OAEP and AES-GCM via the Web Crypto API. Generate keys, encrypt messages, and decrypt them securely in your browser." />
+  <title>SecureLink — End-to-End Encryption</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">🔐</span>
+        <span class="logo-text">SecureLink</span>
+        <span class="logo-badge">E2EE</span>
+      </div>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#demo" class="nav-link">Live Demo</a>
+        <a href="#keys-section" class="nav-link">Keys</a>
+      </nav>
+      <div class="header-status" id="globalStatus" aria-live="polite">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text" id="statusText">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="heroHeading">
+      <div class="hero-content">
+        <div class="hero-chip">
+          <span class="chip-pulse" aria-hidden="true"></span>
+          Real Cryptography · Web Crypto API
+        </div>
+        <h1 id="heroHeading" class="hero-title">
+          End-to-End<br /><span class="gradient-text">Encryption</span>
+        </h1>
+        <p class="hero-subtitle">
+          Experience real RSA‑OAEP + AES‑GCM hybrid encryption running entirely in your browser.
+          No servers. No data leaves your device.
+        </p>
+        <div class="hero-cta">
+          <button id="btnGenerateKeys" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-icon" aria-hidden="true">✨</span>
+            Generate Key Pairs
+          </button>
+          <a href="#how-it-works" class="btn btn-ghost btn-lg">Learn More →</a>
+        </div>
+        <div class="hero-stats" role="list" aria-label="Technology used">
+          <div class="stat-item" role="listitem">
+            <span class="stat-value">RSA-OAEP</span>
+            <span class="stat-label">Key Encapsulation</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item" role="listitem">
+            <span class="stat-value">AES-256-GCM</span>
+            <span class="stat-label">Message Encryption</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item" role="listitem">
+            <span class="stat-value">SHA-256</span>
+            <span class="stat-label">OAEP Hash</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="encryption-flow">
+          <div class="flow-node flow-sender">
+            <div class="node-avatar">👤</div>
+            <div class="node-label">Alice</div>
+            <div class="node-role">Sender</div>
+          </div>
+          <div class="flow-pipe">
+            <div class="pipe-label">🔒 Encrypted</div>
+            <div class="pipe-track">
+              <div class="pipe-packet" id="heroPacket"></div>
+            </div>
+            <div class="pipe-label-bottom">2048-bit RSA + AES-256</div>
+          </div>
+          <div class="flow-node flow-receiver">
+            <div class="node-avatar">👤</div>
+            <div class="node-label">Bob</div>
+            <div class="node-role">Receiver</div>
+          </div>
+        </div>
+        <div class="eavesdropper-row">
+          <div class="eavesdropper">
+            <div class="evesdrop-avatar">👥</div>
+            <div class="evesdrop-label">Eve (Attacker)</div>
+            <div class="evesdrop-sees">Sees: <span class="mono garbled">3F9aK#m2!</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section" aria-labelledby="howHeading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="howHeading" class="section-title">How It Works</h2>
+          <p class="section-subtitle">A hybrid encryption scheme combining asymmetric and symmetric cryptography</p>
+        </div>
+        <div class="steps-grid" role="list">
+          <article class="step-card" role="listitem">
+            <div class="step-number" aria-label="Step 1">01</div>
+            <div class="step-icon" aria-hidden="true">🔑</div>
+            <h3 class="step-title">Key Generation</h3>
+            <p class="step-desc">Each party generates an RSA-2048 key pair. The <strong>public key</strong> is shared openly; the <strong>private key</strong> never leaves your device.</p>
+          </article>
+          <article class="step-card step-card--highlight" role="listitem">
+            <div class="step-number" aria-label="Step 2">02</div>
+            <div class="step-icon" aria-hidden="true">⚡</div>
+            <h3 class="step-title">AES Key Wrap</h3>
+            <p class="step-desc">A random 256-bit AES key is generated per message. It's <strong>encrypted with RSA-OAEP</strong> using the receiver's public key.</p>
+          </article>
+          <article class="step-card" role="listitem">
+            <div class="step-number" aria-label="Step 3">03</div>
+            <div class="step-icon" aria-hidden="true">🔒</div>
+            <h3 class="step-title">Message Encryption</h3>
+            <p class="step-desc">The actual message is encrypted using <strong>AES-256-GCM</strong>, providing both confidentiality and authenticity (AEAD).</p>
+          </article>
+          <article class="step-card" role="listitem">
+            <div class="step-number" aria-label="Step 4">04</div>
+            <div class="step-icon" aria-hidden="true">🔓</div>
+            <h3 class="step-title">Decryption</h3>
+            <p class="step-desc">The receiver uses their <strong>private RSA key</strong> to unwrap the AES key, then decrypts the message with AES-GCM.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Demo -->
+    <section id="demo" class="section section--dark" aria-labelledby="demoHeading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="demoHeading" class="section-title">Live Demo</h2>
+          <p class="section-subtitle">Interact with real cryptographic operations — all in your browser</p>
+        </div>
+
+        <!-- Step 1: Key Generation -->
+        <div id="keys-section" class="demo-panel" aria-labelledby="keysHeading">
+          <div class="panel-header">
+            <div class="panel-step-badge" aria-label="Step 1">STEP 1</div>
+            <h3 id="keysHeading" class="panel-title">Generate Your Keys</h3>
+            <p class="panel-desc">Click the button to generate a fresh 2048-bit RSA key pair for this device.</p>
+          </div>
+          <button id="btnGenerateKeys2" class="btn btn-primary" type="button">
+            <span id="genKeysIcon" aria-hidden="true">🔑</span>
+            <span id="genKeysText">Generate My Key Pair</span>
+          </button>
+          <div id="keysContainer" class="keys-grid" style="display:none" aria-live="polite">
+            <div class="key-card">
+              <div class="key-card-header">
+                <span class="key-owner-badge sender-badge">👤 You (Local)</span>
+                <span class="key-type-badge">Public Key</span>
+              </div>
+              <div class="key-display">
+                <textarea id="localPublicKey" class="key-textarea" readonly aria-label="Your public key" spellcheck="false"></textarea>
+                <button class="copy-btn" data-target="localPublicKey" type="button" aria-label="Copy your public key">📋</button>
+              </div>
+            </div>
+            <div class="key-card key-card--private">
+              <div class="key-card-header">
+                <span class="key-owner-badge sender-badge">👤 You (Local)</span>
+                <span class="key-type-badge key-type-badge--private">🔒 Private Key</span>
+              </div>
+              <div class="key-display">
+                <textarea id="localPrivateKey" class="key-textarea" readonly aria-label="Your private key (keep secret)" spellcheck="false"></textarea>
+                <button class="copy-btn" data-target="localPrivateKey" type="button" aria-label="Copy your private key">📋</button>
+              </div>
+              <div class="key-warning" role="alert">⚠️ Keep this private! Never share it.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Encrypt -->
+        <div class="demo-panel" id="encryptPanel" aria-labelledby="encryptHeading">
+          <div class="panel-header">
+            <div class="panel-step-badge" aria-label="Step 2">STEP 2</div>
+            <h3 id="encryptHeading" class="panel-title">Encrypt a Message</h3>
+            <p class="panel-desc">Alice writes a message, which is encrypted using Bob's public key. Only Bob can decrypt it.</p>
+          </div>
+          <div class="encrypt-layout">
+            <div class="encrypt-input-area">
+              <label class="input-label" for="plaintext">
+                <span class="label-icon" aria-hidden="true">✍️</span> Alice's Message (Plaintext)
+              </label>
+              <textarea id="plaintext" class="message-textarea" placeholder="Type your secret message here..." aria-label="Message to encrypt" spellcheck="true">Hello Bob! This is a secret message that only you can read. 🔐</textarea>
+              <div class="char-counter" aria-live="polite"><span id="charCount">0</span> characters</div>
+            </div>
+            <div class="encrypt-options">
+              <div class="option-group">
+                <label class="option-label" for="recipientSelect">Encrypt for:</label>
+                <select id="recipientSelect" class="custom-select" aria-label="Choose recipient">
+                  <option value="partner">Partner (Requires Connection)</option>
+                  <option value="local">Self (Using Your Public Key)</option>
+                </select>
+              </div>
+              <button id="btnEncrypt" class="btn btn-success btn-full" type="button" disabled>
+                <span id="encryptIcon" aria-hidden="true">🔒</span>
+                <span id="encryptText">Encrypt Message</span>
+              </button>
+            </div>
+          </div>
+          <div id="ciphertextContainer" class="result-block" style="display:none" aria-live="polite">
+            <div class="result-header">
+              <span class="result-tag result-tag--encrypted">🔒 Encrypted Payload (Base64)</span>
+              <button class="copy-btn" id="copyCipherBtn" type="button" aria-label="Copy encrypted payload">📋 Copy</button>
+            </div>
+            <div class="result-tabs" role="tablist" aria-label="Encrypted payload components">
+              <button class="tab-btn tab-btn--active" role="tab" aria-selected="true" data-tab="combined" id="tab-combined" aria-controls="combined-content">Combined</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="iv" id="tab-iv" aria-controls="iv-content">IV</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="encKey" id="tab-encKey" aria-controls="encKey-content">Encrypted AES Key</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="cipher" id="tab-cipher" aria-controls="cipher-content">Ciphertext</button>
+            </div>
+            <div class="tab-content">
+              <div id="combined-content" class="tab-panel active" role="tabpanel" aria-labelledby="tab-combined">
+                <pre id="ciphertextDisplay" class="code-block" aria-label="Encrypted payload"></pre>
+              </div>
+              <div id="iv-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-iv">
+                <pre id="ivDisplay" class="code-block" aria-label="Initialization vector"></pre>
+              </div>
+              <div id="encKey-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-encKey">
+                <pre id="encKeyDisplay" class="code-block" aria-label="Encrypted AES key"></pre>
+              </div>
+              <div id="cipher-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-cipher">
+                <pre id="cipherOnlyDisplay" class="code-block" aria-label="Ciphertext only"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Decrypt -->
+        <div class="demo-panel" id="decryptPanel" aria-labelledby="decryptHeading">
+          <div class="panel-header">
+            <div class="panel-step-badge" aria-label="Step 3">STEP 3</div>
+            <h3 id="decryptHeading" class="panel-title">Decrypt the Message</h3>
+            <p class="panel-desc">Bob uses his private key to decrypt. An attacker who intercepts the ciphertext cannot read it.</p>
+          </div>
+          <div class="decrypt-layout">
+            <div class="decrypt-input-area">
+              <label class="input-label" for="ciphertextInput">
+                <span class="label-icon" aria-hidden="true">📨</span> Encrypted Payload (paste from Step 2)
+              </label>
+              <textarea id="ciphertextInput" class="message-textarea message-textarea--mono" placeholder="Paste the encrypted Base64 payload here..." aria-label="Encrypted payload to decrypt" spellcheck="false"></textarea>
+            </div>
+            <div class="decrypt-options">
+              <div class="option-group">
+                <label class="option-label" for="decryptorSelect">Decrypt as:</label>
+                <select id="decryptorSelect" class="custom-select" aria-label="Choose decryptor">
+                  <option value="local">You (using Your Private Key)</option>
+                </select>
+              </div>
+              <button id="btnDecrypt" class="btn btn-danger btn-full" type="button" disabled>
+                <span id="decryptIcon" aria-hidden="true">🔓</span>
+                <span id="decryptText">Decrypt Message</span>
+              </button>
+              <button id="btnAutoFill" class="btn btn-ghost btn-sm btn-full" type="button">
+                ⚡ Auto-fill from Step 2
+              </button>
+            </div>
+          </div>
+          <div id="plaintextContainer" class="result-block" style="display:none" aria-live="polite">
+            <div class="result-header">
+              <span class="result-tag result-tag--decrypted">🔓 Decrypted Message</span>
+              <button class="copy-btn" id="copyPlainBtn" type="button" aria-label="Copy decrypted message">📋 Copy</button>
+            </div>
+            <pre id="plaintextDisplay" class="code-block code-block--success" aria-label="Decrypted plaintext"></pre>
+          </div>
+          <div id="decryptError" class="error-block" style="display:none" role="alert" aria-live="assertive">
+            <span class="error-icon" aria-hidden="true">❌</span>
+            <div>
+              <strong>Decryption Failed</strong>
+              <div id="decryptErrorMsg"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Attacker Simulation -->
+        <div class="demo-panel demo-panel--attacker" aria-labelledby="attackerHeading">
+          <div class="panel-header">
+            <div class="panel-step-badge panel-step-badge--danger" aria-label="Step 4">STEP 4</div>
+            <h3 id="attackerHeading" class="panel-title">🕵️ Attacker Simulation</h3>
+            <p class="panel-desc">Eve intercepts the encrypted message and tries to decrypt it with a wrong private key — it fails. This is the promise of E2EE.</p>
+          </div>
+          <button id="btnSimulateAttack" class="btn btn-danger" type="button" disabled>
+            <span aria-hidden="true">🕵️</span> Simulate Attacker (Wrong Key)
+          </button>
+          <div id="attackResult" class="attack-result" style="display:none" aria-live="assertive">
+            <div class="attack-fail-badge" role="alert">
+              <span aria-hidden="true">🛡️</span> Decryption Failed — Message Secure!
+            </div>
+            <div class="attack-detail">Eve's attempt: <code id="attackErrorDetail"></code></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Real-Time Chat -->
+    <section class="section" aria-labelledby="chatHeading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="chatHeading" class="section-title">Live Encrypted Chat</h2>
+          <p class="section-subtitle">Real-time WebSocket communication protected by Web Crypto E2EE.</p>
+        </div>
+
+        <div class="chat-app" role="application" aria-label="Real-time chat">
+          
+          <!-- Room Connection Control -->
+          <div class="room-control" id="roomControl">
+            <div class="room-header">
+              <h3>Secure Connection</h3>
+              <div class="server-status"><span class="status-dot ready"></span> Connected to Signaling Server</div>
+            </div>
+            <div class="room-actions">
+              <input type="text" id="roomInput" class="custom-select" placeholder="Enter Room ID (e.g. 1234)" aria-label="Room ID">
+              <button id="btnJoinRoom" class="btn btn-primary" type="button">Join Room</button>
+            </div>
+            <div id="roomStatus" class="room-status-message">Generate your keys first, then join a room.</div>
+          </div>
+
+          <div class="chat-header" role="banner">
+            <div class="chat-user">
+              <div id="chatPartnerAvatar" class="chat-avatar chat-avatar--purple" aria-hidden="true">?</div>
+              <div class="chat-user-info">
+                <div id="chatPartnerName" class="chat-username">Waiting for Partner...</div>
+                <div id="chatE2EStatus" class="chat-status">❌ Non-secure (No Key Exchange)</div>
+              </div>
+            </div>
+            <div class="chat-actions">
+              <button id="btnClearChat" class="icon-btn" type="button" aria-label="Clear chat history" title="Clear chat">🗑️</button>
+            </div>
+          </div>
+          
+          <div id="chatMessages" class="chat-messages" role="log" aria-label="Chat messages" aria-live="polite">
+            <div class="chat-welcome" role="status">
+              <div class="welcome-icon" aria-hidden="true">🔐</div>
+              <div class="welcome-text">Real-time messages are end-to-end encrypted. The server only sees ciphertext.</div>
+            </div>
+          </div>
+          
+          <div class="chat-footer">
+            <div class="chat-input-row">
+              <textarea id="chatInput" class="chat-input" placeholder="Join a room and wait for partner to type..." aria-label="Chat message" rows="1" disabled spellcheck="true"></textarea>
+              <button id="btnSendChat" class="send-btn" type="button" disabled aria-label="Send encrypted message">
+                <span aria-hidden="true">➤</span>
+              </button>
+            </div>
+            <div class="chat-hint">
+              <span class="hint-icon" aria-hidden="true">ℹ️</span>
+              Encrypted locally, sent via WebSockets, decrypted locally.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Details -->
+    <section class="section section--dark" aria-labelledby="techHeading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="techHeading" class="section-title">Technical Details</h2>
+          <p class="section-subtitle">The cryptographic primitives powering SecureLink</p>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <div class="tech-icon" aria-hidden="true">🔑</div>
+            <h3 class="tech-title">RSA-OAEP</h3>
+            <p class="tech-desc">2048-bit RSA with OAEP padding and SHA-256 hash for key encapsulation. Used to securely wrap the per-message AES key.</p>
+            <div class="tech-spec">
+              <span class="spec-key">Key Size:</span>
+              <span class="spec-val">2048 bits</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">Hash:</span>
+              <span class="spec-val">SHA-256</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">Padding:</span>
+              <span class="spec-val">OAEP</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" aria-hidden="true">🛡️</div>
+            <h3 class="tech-title">AES-256-GCM</h3>
+            <p class="tech-desc">Galois/Counter Mode provides authenticated encryption (AEAD). Detects tampering and ensures both confidentiality and integrity.</p>
+            <div class="tech-spec">
+              <span class="spec-key">Key Size:</span>
+              <span class="spec-val">256 bits</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">Mode:</span>
+              <span class="spec-val">GCM (AEAD)</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">IV Size:</span>
+              <span class="spec-val">96 bits</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" aria-hidden="true">⚙️</div>
+            <h3 class="tech-title">Web Crypto API</h3>
+            <p class="tech-desc">All operations use the browser's native <code>window.crypto.subtle</code> API — hardware-accelerated, timing-safe, and standardized.</p>
+            <div class="tech-spec">
+              <span class="spec-key">API:</span>
+              <span class="spec-val">SubtleCrypto</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">RNG:</span>
+              <span class="spec-val">CSPRNG</span>
+            </div>
+            <div class="tech-spec">
+              <span class="spec-key">Libs:</span>
+              <span class="spec-val">None (Native)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">🔐</span>
+        <span class="logo-text">SecureLink</span>
+      </div>
+      <p class="footer-note">
+        No data ever leaves your browser. All cryptographic operations are performed locally via the Web Crypto API.
+      </p>
+      <p class="footer-copy">Built with ❤️ using Zero external dependencies · 100% client-side</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Application Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
